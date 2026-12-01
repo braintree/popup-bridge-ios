@@ -6,7 +6,7 @@ jobs:
     runs-on: macOS-15-xlarge
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Use Xcode 16.4.0
         run: sudo xcode-select -switch /Applications/Xcode_16.4.0.app
       - name: Install xcbeautify
@@ -18,7 +18,7 @@ jobs:
     runs-on: macOS-15-xlarge
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Use Xcode 16.4.0
         run: sudo xcode-select -switch /Applications/Xcode_16.4.0.app
       - name: Install xcbeautify
@@ -30,7 +30,7 @@ jobs:
     runs-on: macOS-15-xlarge
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Use Xcode 16.4.0
         run: sudo xcode-select -switch /Applications/Xcode_16.4.0.app
       - name: Install xcbeautify
