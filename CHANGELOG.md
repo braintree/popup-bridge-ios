@@ -2,6 +2,7 @@
 
 ## unreleased
 * Remove CocoaPods support. `PopupBridge.podspec` has been deleted and CocoaPods integration artifacts removed from the SDK, please migrate to a supported package manager.
+* Add optional `appSwitch` option to `window.popupBridge.open(url, options)`. When `true`, PopupBridge opens the URL as a Universal Link, falling back to `ASWebAuthenticationSession` if no app handles it.
 
 ## 3.2.0 (2026-10-29)
 * Add support for iOS 27 / Xcode 27

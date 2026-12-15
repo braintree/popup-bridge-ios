@@ -198,27 +198,39 @@ public class POPPopupBridge: NSObject, WKScriptMessageHandler {
             }
             
             if let urlString = script.url, let url = URL(string: urlString) {
-                webAuthenticationSession.start(url: url, context: self) { url, _ in
-                    if let url, let returnBlock = self.returnBlock {
-                        self.returnedWithURL = true
-                        returnBlock(url)
-                        return
-                    }
-                } sessionDidCancel: { [self] in
-                    let script = """
-                        if (typeof window.popupBridge.onCancel === 'function') {\
-                            window.popupBridge.onCancel();\
-                        } else {\
-                            window.popupBridge.onComplete(null, null);\
+                if script.appSwitch == true {
+                    application.openUniversalLink(url) { [weak self] opened in
+                        if !opened {
+                            self?.startWebAuthenticationSession(url: url)
                         }
-                    """
-                    
-                    Self.analyticsService.sendAnalyticsEvent(PopupBridgeAnalytics.canceled, sessionID: sessionID)
-                    
-                    injectWebView(webView: webView, withJavaScript: script)
-                    return
+                    }
+                } else {
+                    startWebAuthenticationSession(url: url)
                 }
             }
+        }
+    }
+    
+    private func startWebAuthenticationSession(url: URL) {
+        webAuthenticationSession.start(url: url, context: self) { url, _ in
+            if let url, let returnBlock = self.returnBlock {
+                self.returnedWithURL = true
+                returnBlock(url)
+                return
+            }
+        } sessionDidCancel: { [self] in
+            let script = """
+                if (typeof window.popupBridge.onCancel === 'function') {\
+                    window.popupBridge.onCancel();\
+                } else {\
+                    window.popupBridge.onComplete(null, null);\
+                }
+            """
+            
+            Self.analyticsService.sendAnalyticsEvent(PopupBridgeAnalytics.canceled, sessionID: sessionID)
+            
+            injectWebView(webView: webView, withJavaScript: script)
+            return
         }
     }
 }

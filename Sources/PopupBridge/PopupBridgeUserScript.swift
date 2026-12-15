@@ -18,10 +18,11 @@ struct PopupBridgeUserScript {
             
             window.popupBridge.isVenmoInstalled = \(isVenmoInstalled);
             
-            window.popupBridge.open = function open(url) {
+            window.popupBridge.open = function open(url, options) {
                 window.webkit.messageHandlers.\(scriptMessageHandlerName)
                     .postMessage({
-                    url: url
+                    url: url,
+                    appSwitch: !!(options && options.appSwitch)
                 });
             };
         

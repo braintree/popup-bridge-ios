@@ -461,4 +461,75 @@ final class PopupBridge_UnitTests: XCTestCase, WKNavigationDelegate {
         )
         XCTAssertNil(result)
     }
+    
+    func testReceiveScriptMessage_whenAppSwitchTrueAndAppOpens_doesNotStartWebAuthenticationSession() {
+        let mockURLOpener = MockURLOpener()
+        mockURLOpener.cannedUniversalLinkResult = true
+        
+        let stubMessage = MockScriptMessage()
+        stubMessage.name = scriptMessageHandlerName
+        stubMessage.body = ["url": "https://venmo.com/checkout", "appSwitch": true]
+
+        let pub = POPPopupBridge(
+            webView: WKWebView(),
+            webAuthenticationSession: mockWebAuthenticationSession,
+            application: mockURLOpener
+        )
+
+        pub.userContentController(WKUserContentController(), didReceive: stubMessage)
+
+        XCTAssertEqual(mockURLOpener.openedUniversalLinkURL?.absoluteString, "https://venmo.com/checkout")
+        XCTAssertFalse(mockWebAuthenticationSession.startCalled)
+    }
+    
+    func testReceiveScriptMessage_whenAppSwitchTrueAndNoAppClaimsURL_fallsBackToWebAuthenticationSession() {
+        let mockURLOpener = MockURLOpener()
+        mockURLOpener.cannedUniversalLinkResult = false
+        
+        let stubMessage = MockScriptMessage()
+        stubMessage.name = scriptMessageHandlerName
+        stubMessage.body = ["url": "https://venmo.com/checkout", "appSwitch": true]
+
+        let pub = POPPopupBridge(
+            webView: WKWebView(),
+            webAuthenticationSession: mockWebAuthenticationSession,
+            application: mockURLOpener
+        )
+
+        pub.userContentController(WKUserContentController(), didReceive: stubMessage)
+
+        XCTAssertEqual(mockURLOpener.openedUniversalLinkURL?.absoluteString, "https://venmo.com/checkout")
+        XCTAssertTrue(mockWebAuthenticationSession.startCalled)
+    }
+    
+    func testReceiveScriptMessage_whenAppSwitchMissing_startsWebAuthenticationSessionWithoutUniversalLink() {
+        let mockURLOpener = MockURLOpener()
+
+        let stubMessage = MockScriptMessage()
+        stubMessage.name = scriptMessageHandlerName
+        stubMessage.body = ["url": "https://venmo.com/checkout"]
+
+        let pub = POPPopupBridge(
+            webView: WKWebView(),
+            webAuthenticationSession: mockWebAuthenticationSession,
+            application: mockURLOpener
+        )
+
+        pub.userContentController(WKUserContentController(), didReceive: stubMessage)
+
+        XCTAssertNil(mockURLOpener.openedUniversalLinkURL)
+        XCTAssertTrue(mockWebAuthenticationSession.startCalled)
+    }
+
+    func testUserScript_openForwardsAppSwitchOption() {
+        let webView = WKWebView()
+        _ = POPPopupBridge(
+            webView: webView,
+            webAuthenticationSession: mockWebAuthenticationSession
+        )
+
+        let userScript = webView.configuration.userContentController.userScripts[0]
+        XCTAssertTrue(userScript.source.contains("function open(url, options)"))
+        XCTAssertTrue(userScript.source.contains("appSwitch: !!(options && options.appSwitch)"))
+    }
 }
