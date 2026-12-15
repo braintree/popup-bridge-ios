@@ -2,6 +2,7 @@
 struct WebViewMessage: Codable {
     
     let url: String?
+    let appSwitch: Bool?
     let message: MessageDetails?
 }
 
